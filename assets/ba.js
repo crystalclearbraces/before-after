@@ -8,8 +8,9 @@
 
   var T = {
     ar: {
-      title: "قبل وبعد",
+      title: "وريهم الفرق",
       sub: "حطّي صورتين، وخدي فيديو قبل وبعد جاهز على طول.",
+      share_text: "صورتين، وفيديو قبل وبعد على طول. #وريهم_الفرق",
       privacy: "صورك مش بتطلع من موبايلك، ومفيش حاجة بتترفع.",
       autodelete: "أول ما الفيديو يخلص، الصور بتتشال من الصفحة.",
       trial: "نسخة تجريبية",
@@ -44,8 +45,9 @@
       pill_after: "بعد"
     },
     en: {
-      title: "Before & after",
+      title: "Show them the difference",
       sub: "Two photos in, a before/after video out.",
+      share_text: "Two photos in, a before/after video out. #وريهم_الفرق",
       privacy: "Your photos never leave your phone. Nothing is uploaded.",
       autodelete: "The moment the video is ready, the photos are cleared from this page.",
       trial: "Trial version",
@@ -80,8 +82,9 @@
       pill_after: "After"
     },
     fr: {
-      title: "Avant & après",
+      title: "Montre-leur la différence",
       sub: "Deux photos, et la vidéo avant/après est prête.",
+      share_text: "Deux photos, une vidéo avant/après tout de suite. #وريهم_الفرق",
       privacy: "Tes photos ne quittent pas ton téléphone. Rien n'est envoyé.",
       autodelete: "Dès que la vidéo est prête, les photos sont effacées de cette page.",
       trial: "Version d'essai",
@@ -116,8 +119,9 @@
       pill_after: "Après"
     },
     de: {
-      title: "Vorher & nachher",
+      title: "Zeig ihnen den Unterschied",
       sub: "Zwei Fotos rein, ein Vorher-nachher-Video raus.",
+      share_text: "Zwei Fotos rein, sofort ein Vorher-nachher-Video. #وريهم_الفرق",
       privacy: "Deine Fotos verlassen dein Handy nicht. Nichts wird hochgeladen.",
       autodelete: "Sobald das Video fertig ist, werden die Fotos von dieser Seite gelöscht.",
       trial: "Testversion",
@@ -152,8 +156,9 @@
       pill_after: "Nachher"
     },
     zh: {
-      title: "之前与之后",
+      title: "让他们看到区别",
       sub: "两张照片，马上生成前后对比视频。",
+      share_text: "两张照片，马上生成前后对比视频。#وريهم_الفرق",
       privacy: "照片不会离开你的手机，也不会上传任何内容。",
       autodelete: "视频做好后，照片会立刻从本页清除。",
       trial: "试用版",
@@ -188,8 +193,9 @@
       pill_after: "之后"
     },
     ms: {
-      title: "Sebelum & selepas",
+      title: "Tunjukkan bezanya",
       sub: "Dua gambar masuk, video sebelum/selepas terus keluar.",
+      share_text: "Dua gambar masuk, video sebelum/selepas terus siap. #وريهم_الفرق",
       privacy: "Gambar anda tidak keluar dari telefon. Tiada apa dimuat naik.",
       autodelete: "Sebaik video siap, gambar dipadam dari halaman ini.",
       trial: "Versi percubaan",
@@ -676,7 +682,7 @@
     try { file = new File([blob], name, { type: blob.type }); }
     catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: t("video_title"), text: t("privacy") })
+      navigator.share({ files: [file], title: t("title"), text: t("share_text") })
         .catch(function (err) {
           if (err && err.name === "AbortError") return;
           $("#dl").click();
