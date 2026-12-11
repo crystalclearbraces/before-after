@@ -29,10 +29,10 @@ p{margin:.3em 0}
 header.top{
   position:sticky;top:0;z-index:20;
   display:flex;align-items:center;gap:10px;
-  padding:9px 14px;background:rgba(251,253,255,.94);backdrop-filter:blur(8px);
+  padding:11px 16px;background:rgba(251,253,255,.94);backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
 }
-header.top .logo{height:40px;width:auto}
+header.top .logo{height:37px;width:auto;display:block}
 .trial{
   font-size:11.5px;font-weight:700;color:var(--navy);
   background:#fff;border:1px solid var(--lav-d);border-radius:999px;padding:2px 9px;white-space:nowrap;
@@ -145,3 +145,39 @@ footer{padding:12px 14px 4px;text-align:center}
   h1{font-size:28px}
   .slots{gap:12px}
 }
+
+/* ---------- polish: quieter cards, slots that invite a photo ---------- */
+main{max-width:520px;padding:18px 16px 10px;gap:16px}
+.intro{padding:6px 2px 2px}
+h1{font-size:31px;font-weight:900;line-height:1.3;letter-spacing:-.2px}
+.sub{font-size:15px;line-height:1.75;margin-top:6px;color:#5b6672}
+.privacy,.autodel{font-size:12.5px;padding:9px 13px;border-radius:15px;margin-top:10px}
+
+.slots{gap:14px}
+.slot{
+  background:#fff;border:1px solid #e8f2fa;border-radius:24px;padding:12px 12px 13px;
+  box-shadow:0 10px 30px rgba(146,201,242,.14);
+}
+.slothead{gap:9px;margin-bottom:10px;min-height:28px}
+.step{
+  display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
+  background:var(--navy);color:#fff;font-size:12px;font-weight:800;flex:0 0 auto;line-height:1;
+}
+.tag{background:transparent;padding:0;font-size:14px;font-weight:800;color:var(--navy);letter-spacing:.2px}
+.drop{
+  aspect-ratio:4/3;border:1.5px dashed #cde5f7;border-radius:18px;
+  background:linear-gradient(180deg,#fbfdff 0%,#f2f9ff 100%);
+  transition:transform .12s ease, border-color .15s ease;
+}
+.drop:active{transform:scale(.995)}
+.drop.has{border-style:solid;border-color:#e8f2fa;background:#0b1c28}
+.dropempty{gap:9px;padding:6px}
+.cam{
+  display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:var(--blue);
+  background:#fff;box-shadow:0 6px 18px rgba(77,159,220,.18),0 0 0 6px rgba(146,201,242,.12);
+}
+.dropmain{font-size:14.5px;font-weight:800;color:var(--navy)}
+.dropsub{font-size:12px;font-weight:600;color:var(--mut)}
+.hint{font-size:12.5px;line-height:1.6;margin-top:2px}
+.card{border-radius:22px;box-shadow:0 10px 30px rgba(146,201,242,.14)}
+

@@ -18,6 +18,7 @@
       slot_before: "قبل",
       slot_after: "بعد",
       slot_empty: "دوسي تختاري صورة",
+      slot_helper: "من الكاميرا أو من صور الموبايل",
       slot_hint: "لو الصورة مش في النص، اسحبيها فوق أو تحت.",
       btn_change: "غيّري",
       btn_remove: "امسحي",
@@ -55,6 +56,7 @@
       slot_before: "Before",
       slot_after: "After",
       slot_empty: "Tap to choose a photo",
+      slot_helper: "From your camera or your photos",
       slot_hint: "If the photo is off-centre, drag it up or down.",
       btn_change: "Change",
       btn_remove: "Remove",
@@ -92,6 +94,7 @@
       slot_before: "Avant",
       slot_after: "Après",
       slot_empty: "Touche pour choisir une photo",
+      slot_helper: "Depuis l'appareil photo ou tes photos",
       slot_hint: "Si la photo est mal centrée, fais-la glisser vers le haut ou le bas.",
       btn_change: "Changer",
       btn_remove: "Supprimer",
@@ -129,6 +132,7 @@
       slot_before: "Vorher",
       slot_after: "Nachher",
       slot_empty: "Tippen, um ein Foto zu wählen",
+      slot_helper: "Aus der Kamera oder deinen Fotos",
       slot_hint: "Wenn das Foto nicht mittig ist, zieh es nach oben oder unten.",
       btn_change: "Ändern",
       btn_remove: "Löschen",
@@ -166,6 +170,7 @@
       slot_before: "之前",
       slot_after: "之后",
       slot_empty: "点按选择照片",
+      slot_helper: "从相机或相册选一张",
       slot_hint: "如果照片没居中，可以上下拖动。",
       btn_change: "更换",
       btn_remove: "删除",
@@ -203,6 +208,7 @@
       slot_before: "Sebelum",
       slot_after: "Selepas",
       slot_empty: "Ketik untuk pilih gambar",
+      slot_helper: "Dari kamera atau galeri foto",
       slot_hint: "Kalau gambar tak di tengah, tarik ke atas atau ke bawah.",
       btn_change: "Tukar",
       btn_remove: "Padam",
@@ -233,11 +239,18 @@
 
   var LANG_KEY = "cc_ba_lang";
   var W = 720, H = 1280, FPS = 24;
-  var TITLE = 1.3, HOLD = 5.2, END = 2.0;
-  var TOTAL = TITLE + HOLD + END;
+  /* timeline: title · one photo · soft wipe to the other · side by side · end card */
+  var T_TITLE = 1.0, T_WIPE0 = 2.4, T_WIPE1 = 3.3, T_STACK = 4.5, T_END = 7.1;
+  var TOTAL = 8.9;
   var FRAMES = Math.round(TOTAL * FPS);
   var CARDW = 660, STRIPH = 372, GAP = 8, CARDH = STRIPH * 2 + GAP;
   var CARDX = (W - CARDW) / 2, CARDY = 640 - CARDH / 2;
+  var SW = 640, SH = 820, SX = (W - SW) / 2, SY = 236;
+
+  /* the clinic mark, drawn into the video */
+  var LOGO = new Image(), LOGO_OK = false;
+  LOGO.onload = function () { LOGO_OK = true; };
+  LOGO.src = "assets/logo.png";
 
   var state = {
     lang: "ar",
@@ -448,6 +461,88 @@
     ctx.restore();
   }
 
+  function shadowCard(ctx, x0, y0, w, h, r) {
+    ctx.save();
+    ctx.shadowColor = "rgba(18,52,77,0.22)"; ctx.shadowBlur = 48; ctx.shadowOffsetY = 20;
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, x0, y0, w, h, r); ctx.fill();
+    ctx.restore();
+  }
+
+  function photoIn(ctx, ph, x0, y0, w, h, zoom) {
+    if (!ph || !ph.src) return;
+    var g = cover(ph.w, ph.h, w, h, ph.offset);
+    ctx.save();
+    if (zoom && zoom !== 1) {
+      var cx = x0 + w / 2, cy = y0 + h / 2;
+      ctx.translate(cx, cy); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy);
+    }
+    ctx.drawImage(ph.src, x0 + g.dx, y0 + g.dy, g.dw, g.dh);
+    ctx.restore();
+  }
+
+  /* one photo in a card, then the other dissolving in from the top behind a soft edge */
+  function wipeScene(ctx, A, B, p, zoom) {
+    shadowCard(ctx, SX, SY, SW, SH, 34);
+    ctx.save();
+    roundRect(ctx, SX, SY, SW, SH, 34); ctx.clip();
+    photoIn(ctx, A, SX, SY, SW, SH, zoom);
+    if (p > 0) {
+      var N = 44, bh = SH / N, front = SY + SH * p, soft = SH * 0.16;
+      for (var i = 0; i < N; i++) {
+        var top = SY + i * bh;
+        var a = Math.min(1, Math.max(0, (front - top) / soft));
+        if (a <= 0) continue;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(SX, top, SW, bh + 0.8); ctx.clip();
+        ctx.globalAlpha = a;
+        photoIn(ctx, B, SX, SY, SW, SH, zoom);
+        ctx.restore();
+      }
+      ctx.save();
+      var lg = ctx.createLinearGradient(0, front - 96, 0, front + 16);
+      lg.addColorStop(0, "rgba(255,255,255,0)");
+      lg.addColorStop(0.78, "rgba(255,255,255,0.28)");
+      lg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = lg; ctx.fillRect(SX, front - 96, SW, 112);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* the clinic mark sits on a white badge so it reads on any background */
+  function brandMark(ctx, cx, y, w, alpha) {
+    var h = LOGO_OK ? w * LOGO.naturalHeight / LOGO.naturalWidth : Math.round(w * 0.34);
+    var pad = Math.round(w * 0.075) + 6;
+    var bx = cx - w / 2 - pad, by = y - pad, bw = w + pad * 2, bh = h + pad * 2;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = "rgba(18,52,77,0.16)"; ctx.shadowBlur = 34; ctx.shadowOffsetY = 12;
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, bx, by, bw, bh, Math.min(30, bh / 2)); ctx.fill();
+    ctx.shadowColor = "rgba(0,0,0,0)"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    if (LOGO_OK) {
+      ctx.drawImage(LOGO, cx - w / 2, y, w, h);
+    } else {
+      font(ctx, 800, Math.round(w / 5.4));
+      ctx.fillStyle = "#12344d"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("Crystal Clear", cx, y + h / 2);
+    }
+    ctx.restore();
+  }
+
+  function chevron(ctx, cx, cy, r) {
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(18,52,77,0.10)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = "#4d9fdc"; ctx.lineWidth = 3.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, cy - 4); ctx.lineTo(cx, cy + 5); ctx.lineTo(cx + 9, cy - 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawFrame(ctx, time, L, A, B) {
     var rtl = state.lang === "ar";
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -456,64 +551,90 @@
     ctx.textBaseline = "alphabetic";
     bg(ctx);
 
-    if (time < TITLE) {
-      var k = Math.min(1, time / 0.45), kout = Math.min(1, (TITLE - time) / 0.3);
-      ctx.globalAlpha = Math.min(k, kout);
+    if (time < T_TITLE) {
+      /* title card */
+      var kin = Math.min(1, time / 0.4), kout = Math.min(1, (T_TITLE - time) / 0.3);
+      var a1 = Math.min(kin, kout);
+      brandMark(ctx, W / 2, 360, 300, a1);
+      ctx.globalAlpha = a1;
       ctx.textAlign = "center";
-      fit(ctx, L.video_title, 620, 800, 54, 30);
+      fit(ctx, L.video_title, 600, 800, 52, 30);
       ctx.fillStyle = "#12344d";
-      ctx.fillText(L.video_title, W / 2, H / 2 - 28);
-      font(ctx, 700, 30);
-      ctx.fillStyle = "#4d9fdc";
-      ctx.fillText(L.video_brand, W / 2, H / 2 + 44);
-      ctx.globalAlpha = 1;
-    } else if (time < TITLE + HOLD) {
-      var p = (time - TITLE) / HOLD;
-      var alpha = Math.min(1, p / 0.06 + 0.1);
-      var zoom = 1 + 0.03 * p;
-      ctx.globalAlpha = alpha;
-
+      ctx.fillText(L.video_title, W / 2, 730);
+    } else if (time < T_STACK) {
+      /* one photo, then the soft wipe into the other */
+      var p = time < T_WIPE0 ? 0 : Math.min(1, (time - T_WIPE0) / (T_WIPE1 - T_WIPE0));
+      var ease = p * p * (3 - 2 * p);                       /* smoothstep */
+      var zoom = 1 + 0.035 * Math.min(1, (time - T_TITLE) / (T_STACK - T_TITLE));
+      wipeScene(ctx, A, B, ease, zoom);
+      /* the label changes hands as the wipe passes */
+      var aBefore = 1 - Math.min(1, ease * 2.6);
+      if (aBefore > 0.02) {
+        ctx.save(); ctx.globalAlpha = aBefore;
+        pill(ctx, L.pill_before, SX + SW - 26, SY + 26, 52);
+        ctx.restore();
+      }
+      if (ease > 0.02) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, ease * 2.6);
+        pill(ctx, L.pill_after, SX + SW - 26, SY + 26, 52);
+        ctx.restore();
+      }
+    } else if (time < T_END) {
+      /* side by side, the two strips arriving one after the other */
+      var tt = time - T_STACK, span = T_END - T_STACK;
+      var kA = Math.min(1, tt / 0.45);
+      var kB = Math.max(0, Math.min(1, (tt - 0.18) / 0.45));
+      var zoom2 = 1 + 0.03 * (tt / span);
+      shadowCard(ctx, CARDX, CARDY, CARDW, CARDH, 34);
       ctx.save();
-      ctx.shadowColor = "rgba(18,52,77,0.20)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 18;
-      ctx.fillStyle = "#ffffff";
-      roundRect(ctx, CARDX, CARDY, CARDW, CARDH, 34); ctx.fill();
-      ctx.restore();
-
+      roundRect(ctx, CARDX, CARDY, CARDW, CARDH, 34); ctx.clip();
+      ctx.save();
+      ctx.globalAlpha = kA;
+      ctx.translate(0, (1 - kA) * -18);
       var mx = CARDX + CARDW / 2, my = CARDY + CARDH / 2;
-      ctx.save();
-      ctx.translate(mx, my); ctx.scale(zoom, zoom); ctx.translate(-mx, -my);
-      strip(ctx, A, CARDX, CARDY, CARDW, STRIPH, 34);
-      strip(ctx, B, CARDX, CARDY + STRIPH + GAP, CARDW, STRIPH, 34);
+      ctx.translate(mx, my); ctx.scale(zoom2, zoom2); ctx.translate(-mx, -my);
+      photoIn(ctx, A, CARDX, CARDY, CARDW, STRIPH, 1);
       ctx.restore();
-
+      ctx.save();
+      ctx.globalAlpha = kB;
+      ctx.translate(0, (1 - kB) * 18);
+      ctx.translate(mx, my); ctx.scale(zoom2, zoom2); ctx.translate(-mx, -my);
+      photoIn(ctx, B, CARDX, CARDY + STRIPH + GAP, CARDW, STRIPH, 1);
+      ctx.restore();
+      ctx.restore();
       ctx.fillStyle = "rgba(18,52,77,0.10)";
       ctx.fillRect(CARDX, CARDY + STRIPH, CARDW, GAP);
-
-      pill(ctx, L.pill_before, CARDX + CARDW - 22, CARDY + 22, 46);
-      pill(ctx, L.pill_after, CARDX + CARDW - 22, CARDY + STRIPH + GAP + 22, 46);
-
-      ctx.textAlign = "center";
-      font(ctx, 700, 28);
-      ctx.fillStyle = "#4d9fdc";
-      ctx.fillText(L.video_brand, W / 2, CARDY - 34);
-      ctx.globalAlpha = 1;
+      pill(ctx, L.pill_before, CARDX + CARDW - 24, CARDY + 24, 50);
+      pill(ctx, L.pill_after, CARDX + CARDW - 24, CARDY + STRIPH + GAP + 24, 50);
+      chevron(ctx, CARDX + CARDW / 2, CARDY + STRIPH + GAP / 2, 26);
+      brandMark(ctx, W / 2, CARDY + CARDH + 44, 168, Math.min(1, tt / 0.6));
     } else {
-      var k2 = Math.min(1, (time - TITLE - HOLD) / 0.4);
-      var g2 = ctx.createLinearGradient(0, 0, W, H);
-      g2.addColorStop(0, "#92C9F2"); g2.addColorStop(1, "#e8f4fd");
-      ctx.globalAlpha = k2;
-      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+      /* end card: the mark, the name, and a clean fade out */
+      var e = time - T_END, espan = TOTAL - T_END;
+      var fadeOut = Math.min(1, Math.max(0, (time - (TOTAL - 0.55)) / 0.55));
+      var k1 = Math.min(1, e / 0.45), k2 = Math.max(0, Math.min(1, (e - 0.2) / 0.45));
+      ctx.save();
+      ctx.globalAlpha = 1 - fadeOut;
+      brandMark(ctx, W / 2, 356, 316, k1);
+      ctx.globalAlpha = (1 - fadeOut) * k2;
       ctx.textAlign = "center";
-      fit(ctx, L.video_end1, 620, 800, 46, 26);
+      fit(ctx, L.title, 600, 900, 58, 32);
       ctx.fillStyle = "#12344d";
-      ctx.fillText(L.video_end1, W / 2, H / 2 - 20);
-      fit(ctx, L.video_end2, 620, 700, 28, 22);
-      ctx.fillText(L.video_end2, W / 2, H / 2 + 46);
-      ctx.globalAlpha = 1;
+      ctx.fillText(L.title, W / 2, 700);
+      fit(ctx, L.video_end1, 600, 700, 30, 22);
+      ctx.fillStyle = "#4d9fdc";
+      ctx.fillText(L.video_end1, W / 2, 762);
+      fit(ctx, L.video_end2, 600, 700, 30, 22);
+      ctx.fillStyle = "#6b7280";
+      ctx.fillText(L.video_end2, W / 2, 806);
+      ctx.restore();
+      if (fadeOut > 0) {
+        ctx.save();
+        ctx.globalAlpha = fadeOut;
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
     }
-
-    ctx.fillStyle = "rgba(18,52,77,0.08)"; ctx.fillRect(0, H - 6, W, 6);
-    ctx.fillStyle = "#4d9fdc"; ctx.fillRect(0, H - 6, W * Math.min(1, time / TOTAL), 6);
   }
 
   function setPct(p) {

@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/cc-icon-32.png">
 <link rel="preload" href="assets/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/ba.css">
+<link rel="stylesheet" href="assets/ba.css?v=2">
 </head>
 <body>
 
@@ -42,6 +42,7 @@
   <section class="slots" id="slots">
     <div class="slot" data-slot="before">
       <div class="slothead">
+        <span class="step" aria-hidden="true">1</span>
         <span class="tag" data-i="slot_before"></span>
         <span class="slotacts">
           <button class="mini" type="button" data-act="change" data-slot="before" hidden data-i="btn_change"></button>
@@ -50,13 +51,18 @@
       </div>
       <button class="drop" type="button" data-act="pick" data-slot="before">
         <canvas class="pv" data-pv="before"></canvas>
-        <span class="dropempty"><span class="plus" aria-hidden="true">+</span><span data-i="slot_empty"></span></span>
+        <span class="dropempty">
+          <span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 8.6h2.1l1.5-2.3h7.6l1.5 2.3h2.1a1.7 1.7 0 0 1 1.7 1.7v7.2a1.7 1.7 0 0 1-1.7 1.7H4.6a1.7 1.7 0 0 1-1.7-1.7v-7.2a1.7 1.7 0 0 1 1.7-1.7Z"/><circle cx="12" cy="13.5" r="3.3"/></svg></span>
+          <span class="dropmain" data-i="slot_empty"></span>
+          <span class="dropsub" data-i="slot_helper"></span>
+        </span>
       </button>
       <input class="file" type="file" accept="image/*" data-file="before" hidden>
     </div>
 
     <div class="slot" data-slot="after">
       <div class="slothead">
+        <span class="step" aria-hidden="true">2</span>
         <span class="tag" data-i="slot_after"></span>
         <span class="slotacts">
           <button class="mini" type="button" data-act="change" data-slot="after" hidden data-i="btn_change"></button>
@@ -65,7 +71,11 @@
       </div>
       <button class="drop" type="button" data-act="pick" data-slot="after">
         <canvas class="pv" data-pv="after"></canvas>
-        <span class="dropempty"><span class="plus" aria-hidden="true">+</span><span data-i="slot_empty"></span></span>
+        <span class="dropempty">
+          <span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 8.6h2.1l1.5-2.3h7.6l1.5 2.3h2.1a1.7 1.7 0 0 1 1.7 1.7v7.2a1.7 1.7 0 0 1-1.7 1.7H4.6a1.7 1.7 0 0 1-1.7-1.7v-7.2a1.7 1.7 0 0 1 1.7-1.7Z"/><circle cx="12" cy="13.5" r="3.3"/></svg></span>
+          <span class="dropmain" data-i="slot_empty"></span>
+          <span class="dropsub" data-i="slot_helper"></span>
+        </span>
       </button>
       <input class="file" type="file" accept="image/*" data-file="after" hidden>
     </div>
@@ -105,6 +115,6 @@
 </footer>
 
 <canvas id="stage" width="720" height="1280" aria-hidden="true"></canvas>
-<script src="assets/ba.js"></script>
+<script src="assets/ba.js?v=2"></script>
 </body>
 </html>
